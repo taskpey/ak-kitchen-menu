@@ -24,6 +24,7 @@ h2{font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:1.5p
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .name{font-size:15px;font-weight:500}
 .price{color:var(--gold);font-weight:600;font-size:14px;margin-top:2px}
+.info{display:flex;gap:12px;align-items:center;min-width:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:14px;padding:4px 11px}
 .chip.on{color:#111;background:var(--gold);border-color:var(--gold);font-weight:600}
@@ -81,20 +82,20 @@ input,textarea{width:100%;font:inherit;font-size:15px;background:#111;color:var(
 
 <script>
 /* ====== SETTINGS: yahan apna WhatsApp number likhein (country code ke saath, + ke baghair) ====== */
-const WHATSAPP_NUMBER = "923201391773";
+const WHATSAPP_NUMBER = "923001234567";
 const RESTAURANT = "AK Kitchen";
 /* ================================================================================================ */
 
 const MENU = [
   {name:"Burgers", items:[
-    ["Zinger Burger",550],["Chicken Burger",420],["Beef Burger",480],["Double Zinger Burger",720],["Chicken Cheese Burger",600]]},
+    ["Zinger Burger",550,"zinger.jpg"],["Chicken Burger",420,"burger.jpg"],["Beef Burger",480,"burger.jpg"],["Double Zinger Burger",720,"zinger.jpg"],["Chicken Cheese Burger",600,"burger.jpg"]]},
   {name:"Shawarma & Rolls", choices:["Chicken Tikka","Fajita","BBQ Chicken"], items:[
-    ["Chicken Shawarma",280],["Chicken Cheese Shawarma",330],["Zinger Roll",400],["Chicken Mayo Roll",350]]},
-  {name:"Pizza", items:[["Small Pizza",900],["Medium Pizza",1500],["Large Pizza",2100]]},
+    ["Chicken Shawarma",280,"shawarma.jpg"],["Chicken Cheese Shawarma",330,"shawarma.jpg"],["Zinger Roll",400,"shawarma.jpg"],["Chicken Mayo Roll",350,"shawarma.jpg"]]},
+  {name:"Pizza", items:[["Small Pizza",900,"pizza.jpg"],["Medium Pizza",1500,"pizza.jpg"],["Large Pizza",2100,"pizza.jpg"]]},
   {name:"Snacks", items:[
-    ["French Fries",250],["Masala Fries",300],["Chicken Nuggets (6 pcs)",450],["Chicken Nuggets (9 pcs)",800],["Chicken Wings (6 pcs)",500]]},
-  {name:"Sandwiches", items:[["Club Sandwich",450],["Chicken Grill Sandwich",500]]},
-  {name:"Drinks", items:[["Soft Drink",120],["Mineral Water",100],["Mint Margarita",250]]}
+    ["French Fries",250,"fries.jpg"],["Masala Fries",300,"fries.jpg"],["Chicken Nuggets (6 pcs)",450,"nuggets.jpg"],["Chicken Nuggets (9 pcs)",800,"nuggets.jpg"],["Chicken Wings (6 pcs)",500,"wings.jpg"]]},
+  {name:"Sandwiches", items:[["Club Sandwich",450,"sandwich.jpg"],["Chicken Grill Sandwich",500,"sandwich.jpg"]]},
+  {name:"Drinks", items:[["Soft Drink",120,"softdrink.jpg"],["Mineral Water",100,"water.jpg"],["Mint Margarita",250,"margarita.jpg"]]}
 ];
 
 const $ = id => document.getElementById(id);
@@ -115,7 +116,7 @@ function render(){
       const id = ci+"-"+ii;
       if(c.choices && !picked[id]) picked[id] = c.choices[0];
       return `<div class="item" data-id="${id}">
-        <div class="row"><div><div class="name">${it[0]}</div><div class="price">${fmt(it[1])}</div></div>
+        <div class="row"><div class="info"><div><div class="name">${it[0]}</div><div class="price">${fmt(it[1])}</div></div></div>
         <div class="ctl" data-ctl="${id}"></div></div>
         ${c.choices ? `<div class="chips">${c.choices.map(ch=>`<button class="chip" data-id="${id}" data-ch="${ch}">${ch}</button>`).join("")}</div>`:""}
       </div>`;}).join("")}
@@ -134,10 +135,23 @@ function paintItem(id){
   document.querySelectorAll(`.chip[data-id="${id}"]`).forEach(b=>b.classList.toggle("on", b.dataset.ch===picked[id]));
 }
 
+/* ===== Awaz (voice) ===== */
+let voices = [];
+if("speechSynthesis" in window){ voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>{ voices = speechSynthesis.getVoices(); }; }
+function say(ur, en){
+  if(!("speechSynthesis" in window)) return;
+  const v = voices.find(x=>/^ur/i.test(x.lang));
+  const u = new SpeechSynthesisUtterance(v ? ur : en);
+  if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
+  u.rate = .95;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
 function change(id, d){
   const k = keyOf(id), it = itemOf(id);
   if(!cart[k]) cart[k] = {name:it.name, price:it.price, qty:0, choice:picked[id]||""};
   cart[k].qty += d;
+  if(d>0) say(`آپ نے ${it.name} منتخب کیا ہے`, `You selected ${it.name}`);
   if(cart[k].qty <= 0) delete cart[k];
   paintItem(id); paintBar(); if($("sheet").classList.contains("open")) paintSheet();
 }
@@ -165,15 +179,29 @@ document.addEventListener("click", e=>{
 });
 $("openCart").onclick = ()=>{ paintSheet(); $("sheet").classList.add("open"); };
 $("close").onclick = ()=> $("sheet").classList.remove("open");
-$("send").onclick = ()=>{
+$("send").onclick = async ()=>{
   const tbl = table || $("tableInput").value.trim();
-  if(!tbl){ $("err").style.display="block"; return; }
+  if(!tbl){ $("err").textContent="Table number likhein."; $("err").style.display="block"; return; }
   const {t} = totals();
-  let msg = `🍽️ *${RESTAURANT} – New Order*\n🪑 *Table ${tbl}*\n──────────────\n`;
-  Object.values(cart).forEach(i=>{ msg += `${i.qty} x ${i.name}${i.choice?` (${i.choice})`:""} – ${fmt(i.qty*i.price)}\n`; });
-  msg += `──────────────\n*Total: ${fmt(t)}*`;
-  const note = $("note").value.trim(); if(note) msg += `\n📝 ${note}`;
-  window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+  if("speechSynthesis" in window){ const z = new SpeechSynthesisUtterance(" "); z.volume = 0; speechSynthesis.speak(z); }
+  const btn = $("send"); btn.disabled = true; btn.textContent = "Order bhej rahe hain...";
+  try{
+    const r = await fetch("/api/order", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({table:tbl, total:t, note:$("note").value.trim(),
+        items:Object.values(cart).map(i=>({name:i.name, qty:i.qty, price:i.price, choice:i.choice}))})
+    });
+    if(!r.ok) throw new Error("fail");
+    cart = {}; picked = {}; render();
+    say("آپ کا آرڈر ہو گیا ہے۔ برائے مہربانی دس سے پندرہ منٹ انتظار کریں، آپ کا آرڈر تیار ہو رہا ہے۔", "Your order has been placed. Please wait ten to fifteen minutes. Your order is being prepared.");
+    document.querySelector(".panel").innerHTML = `<h3>Order bhej diya gaya ✅</h3>
+      <p style="margin:12px 0;color:var(--muted);font-size:14px">Table ${tbl} ka order manager ko mil gaya hai. Aap 10 se 15 minute wait kar lein, aap ka order ready ho raha hai. Shukriya!</p>
+      <button class="send" onclick="location.reload()" style="background:var(--gold);color:#111">Menu par wapas jayein</button>`;
+  }catch(e){
+    btn.disabled = false; btn.textContent = "Dobara koshish karein";
+    $("err").textContent = "Order nahi gaya. Internet check karein aur dobara dabaayein, ya waiter ko bulayein.";
+    $("err").style.display = "block";
+  }
 };
 
 /* highlight active category in the top bar */
