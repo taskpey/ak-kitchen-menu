@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AK Kitchen – Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--card:#181818;--line:#2a2a2a;--text:#f5f2ea;--muted:#a8a39a;--red:#c8181e;--gold:#f6b81a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;padding-bottom:110px}
+header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.logo{font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;letter-spacing:2px;line-height:1}
+.logo span{color:var(--gold)}
+.tag{color:var(--muted);font-size:12.5px;margin-top:4px}
+.table-badge{display:inline-block;margin-top:12px;background:var(--red);padding:6px 18px;font-weight:600;font-size:14px;border-radius:3px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--text);text-decoration:none;font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:20px}
+nav a.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+section{padding:18px 14px 4px;scroll-margin-top:56px}
+h2{font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:1.5px;font-weight:400;display:inline-block;background:var(--red);padding:2px 16px 0 12px;margin-bottom:10px;clip-path:polygon(0 0,100% 0,93% 100%,0 100%)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.name{font-size:15px;font-weight:500}
+.price{color:var(--gold);font-weight:600;font-size:14px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:14px;padding:4px 11px}
+.chip.on{color:#111;background:var(--gold);border-color:var(--gold);font-weight:600}
+.add{font:inherit;font-weight:600;font-size:14px;background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 22px}
+.step{display:flex;align-items:center;gap:12px;background:#111;border:1px solid var(--line);border-radius:8px}
+.step button{font:inherit;font-size:20px;width:38px;height:36px;background:none;border:0;color:var(--text)}
+.step b{min-width:16px;text-align:center;color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:none}
+#bar button{width:100%;font:inherit;font-weight:600;font-size:16px;background:var(--gold);color:#111;border:0;border-radius:12px;padding:15px;display:flex;justify-content:space-between}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:20}
+#sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.panel h3{font-family:'Bebas Neue',Impact,sans-serif;font-size:28px;font-weight:400;letter-spacing:1px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line small{display:block;color:var(--muted)}
+.total{display:flex;justify-content:space-between;font-weight:600;font-size:17px;padding:14px 0}
+.total span:last-child{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--muted);margin:6px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:15px;background:#111;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+.send{margin-top:14px;width:100%;font:inherit;font-weight:600;font-size:16px;background:#25d366;color:#052e14;border:0;border-radius:12px;padding:15px}
+.back{margin-top:10px;width:100%;font:inherit;background:none;color:var(--muted);border:0;padding:10px}
+.err{color:#ff7b7b;font-size:13px;margin-top:6px;display:none}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AK <span>KITCHEN</span></div>
+  <div class="tag">Fresh ingredients, bold flavors, made for you</div>
+  <div class="table-badge" id="tableBadge"></div>
+</header>
+<nav id="nav"></nav>
+<main id="menu"></main>
+
+<div id="bar"><button id="openCart"><span id="barCount"></span><span id="barTotal"></span></button></div>
+
+<div id="sheet">
+  <div class="panel">
+    <h3>Aap ka order</h3>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><span id="sheetTotal"></span></div>
+    <div id="tableAsk" style="display:none">
+      <label for="tableInput">Table number</label>
+      <input id="tableInput" type="number" min="1" inputmode="numeric" placeholder="Masalan 5">
+    </div>
+    <label for="note">Special instructions (optional)</label>
+    <textarea id="note" rows="2" placeholder="Masalan: kam mirch, no onion"></textarea>
+    <div class="err" id="err">Table number likhein.</div>
+    <button class="send" id="send">Order Manager ko WhatsApp par bhejein</button>
+    <button class="back" id="close">Menu par wapas jayein</button>
+  </div>
+</div>
+
+<script>
+/* ====== SETTINGS: yahan apna WhatsApp number likhein (country code ke saath, + ke baghair) ====== */
+const WHATSAPP_NUMBER = "923001234567";
+const RESTAURANT = "AK Kitchen";
+/* ================================================================================================ */
+
+const MENU = [
+  {name:"Burgers", items:[
+    ["Zinger Burger",550],["Chicken Burger",420],["Beef Burger",480],["Double Zinger Burger",720],["Chicken Cheese Burger",600]]},
+  {name:"Shawarma & Rolls", choices:["Chicken Tikka","Fajita","BBQ Chicken"], items:[
+    ["Chicken Shawarma",280],["Chicken Cheese Shawarma",330],["Zinger Roll",400],["Chicken Mayo Roll",350]]},
+  {name:"Pizza", items:[["Small Pizza",900],["Medium Pizza",1500],["Large Pizza",2100]]},
+  {name:"Snacks", items:[
+    ["French Fries",250],["Masala Fries",300],["Chicken Nuggets (6 pcs)",450],["Chicken Nuggets (9 pcs)",800],["Chicken Wings (6 pcs)",500]]},
+  {name:"Sandwiches", items:[["Club Sandwich",450],["Chicken Grill Sandwich",500]]},
+  {name:"Drinks", items:[["Soft Drink",120],["Mineral Water",100],["Mint Margarita",250]]}
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => "Rs. " + n.toLocaleString("en-US");
+const table = (new URLSearchParams(location.search).get("table") || "").trim();
+$("tableBadge").textContent = table ? "Table " + table : "Table select nahi hui";
+
+let cart = {};          // key -> {name, price, qty, choice}
+let picked = {};        // item id -> selected choice
+
+function keyOf(id){ const c = picked[id]; return c ? id + "|" + c : id; }
+
+function render(){
+  $("nav").innerHTML = MENU.map((c,i)=>`<a href="#cat${i}" data-i="${i}">${c.name}</a>`).join("");
+  $("menu").innerHTML = MENU.map((c,ci)=>`
+    <section id="cat${ci}"><h2>${c.name}</h2>
+    ${c.items.map((it,ii)=>{
+      const id = ci+"-"+ii;
+      if(c.choices && !picked[id]) picked[id] = c.choices[0];
+      return `<div class="item" data-id="${id}">
+        <div class="row"><div><div class="name">${it[0]}</div><div class="price">${fmt(it[1])}</div></div>
+        <div class="ctl" data-ctl="${id}"></div></div>
+        ${c.choices ? `<div class="chips">${c.choices.map(ch=>`<button class="chip" data-id="${id}" data-ch="${ch}">${ch}</button>`).join("")}</div>`:""}
+      </div>`;}).join("")}
+    </section>`).join("");
+  MENU.forEach((c,ci)=>c.items.forEach((_,ii)=>paintItem(ci+"-"+ii)));
+  paintBar();
+}
+
+function itemOf(id){ const [c,i]=id.split("-").map(Number); return {name:MENU[c].items[i][0], price:MENU[c].items[i][1]}; }
+
+function paintItem(id){
+  const ctl = document.querySelector(`[data-ctl="${id}"]`);
+  const k = keyOf(id), q = cart[k] ? cart[k].qty : 0;
+  ctl.innerHTML = q ? `<div class="step"><button data-act="minus" data-id="${id}" aria-label="Kam karein">−</button><b>${q}</b><button data-act="plus" data-id="${id}" aria-label="Zyada karein">+</button></div>`
+                    : `<button class="add" data-act="plus" data-id="${id}">Add</button>`;
+  document.querySelectorAll(`.chip[data-id="${id}"]`).forEach(b=>b.classList.toggle("on", b.dataset.ch===picked[id]));
+}
+
+function change(id, d){
+  const k = keyOf(id), it = itemOf(id);
+  if(!cart[k]) cart[k] = {name:it.name, price:it.price, qty:0, choice:picked[id]||""};
+  cart[k].qty += d;
+  if(cart[k].qty <= 0) delete cart[k];
+  paintItem(id); paintBar(); if($("sheet").classList.contains("open")) paintSheet();
+}
+
+function totals(){ let n=0,t=0; Object.values(cart).forEach(i=>{n+=i.qty;t+=i.qty*i.price}); return {n,t}; }
+function paintBar(){
+  const {n,t} = totals();
+  $("bar").style.display = n ? "block" : "none";
+  $("barCount").textContent = n + (n===1?" item":" items");
+  $("barTotal").textContent = fmt(t) + "  •  Order karein";
+}
+
+function paintSheet(){
+  const {t} = totals(); const list = Object.entries(cart);
+  $("lines").innerHTML = list.map(([k,i])=>`<div class="line"><div>${i.qty} × ${i.name}${i.choice?`<small>${i.choice}</small>`:""}</div><div>${fmt(i.qty*i.price)}</div></div>`).join("");
+  $("sheetTotal").textContent = fmt(t);
+  $("tableAsk").style.display = table ? "none" : "block";
+  if(!list.length) $("sheet").classList.remove("open");
+}
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.act){ change(b.dataset.id, b.dataset.act==="plus"?1:-1); }
+  else if(b.classList.contains("chip")){ picked[b.dataset.id]=b.dataset.ch; paintItem(b.dataset.id); }
+});
+$("openCart").onclick = ()=>{ paintSheet(); $("sheet").classList.add("open"); };
+$("close").onclick = ()=> $("sheet").classList.remove("open");
+$("send").onclick = ()=>{
+  const tbl = table || $("tableInput").value.trim();
+  if(!tbl){ $("err").style.display="block"; return; }
+  const {t} = totals();
+  let msg = `🍽️ *${RESTAURANT} – New Order*\n🪑 *Table ${tbl}*\n──────────────\n`;
+  Object.values(cart).forEach(i=>{ msg += `${i.qty} x ${i.name}${i.choice?` (${i.choice})`:""} – ${fmt(i.qty*i.price)}\n`; });
+  msg += `──────────────\n*Total: ${fmt(t)}*`;
+  const note = $("note").value.trim(); if(note) msg += `\n📝 ${note}`;
+  window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+};
+
+/* highlight active category in the top bar */
+const io = new IntersectionObserver(es=>es.forEach(en=>{
+  if(en.isIntersecting){ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+en.target.id)); }
+}),{rootMargin:"-30% 0px -60% 0px"});
+
+render();
+document.querySelectorAll("section").forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
