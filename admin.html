@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<style>
+:root{--bg:#0d0d0d;--card:#181818;--line:#2a2a2a;--text:#f5f2ea;--muted:#a8a39a;--red:#c8181e;--gold:#f6b81a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:14px 14px 60px;max-width:720px;margin:0 auto}
+h1{font-size:20px;margin-bottom:10px}h4{margin:16px 0 8px;color:var(--gold)}
+input{font:inherit;font-size:14px;background:#111;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:8px;padding:9px 12px;background:#2a2a2a;color:var(--text)}
+button.pri{background:var(--red)}button.on{background:var(--gold);color:#111}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;padding:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.oh b{font-size:18px}.oh span{color:var(--muted);font-size:12px}
+.s-new{border-color:var(--red)}.s-preparing{border-color:var(--gold)}.s-ready{border-color:#25d366}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.call{background:#3a1010;border:1px solid var(--red);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.mi{display:flex;gap:6px;margin-bottom:6px}.mi input:first-child{flex:1}.mi input[type=number]{width:80px}
+.stat{display:flex;gap:10px}.stat .card{flex:1;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}
+small{color:var(--muted)}#app{display:none}
+</style>
+</head>
+<body>
+<div id="login"><h1>Admin login</h1><input id="pin" type="password" inputmode="numeric" placeholder="PIN"> <button class="pri" id="lb">Login</button><p id="lerr" style="color:#ff7b7b;display:none;margin-top:8px">Ghalat PIN</p></div>
+<div id="app">
+  <h1 id="title"></h1>
+  <div class="tabs"><button data-t="orders" class="on">Orders</button><button data-t="menu">Menu</button><button data-t="report">Report</button></div>
+  <div id="orders"><div id="calls"></div><div id="olist"></div></div>
+  <div id="menu" style="display:none"><div id="mlist"></div><button class="pri" id="msave" style="width:100%;margin-top:10px;padding:13px">Menu save karein</button></div>
+  <div id="report" style="display:none"></div>
+</div>
+
+<script type="module">
+import {NAME,db,R,col,menuRef,F,DEFAULT_MENU,ADMIN_PIN} from "./shared.js";
+const $=id=>document.getElementById(id);
+const fmt=n=>"Rs. "+Number(n||0).toLocaleString("en-US");
+let ac; const beep=()=>{try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.5);}catch(e){}};
+$("title").textContent=NAME+" – Admin";
+$("lb").onclick=()=>{ if($("pin").value===ADMIN_PIN){sessionStorage.adm="1";beep();start();}else $("lerr").style.display="block"; };
+if(sessionStorage.adm)start();
+
+let started=0,orders=[],menu=JSON.parse(JSON.stringify(DEFAULT_MENU));
+function start(){
+  if(started)return;started=1;$("login").style.display="none";$("app").style.display="block";
+  let seen=null;
+  F.onSnapshot(F.query(col("orders"),F.orderBy("ts","desc"),F.limit(40)),s=>{
+    orders=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(seen&&orders.some(o=>!seen.has(o.id)&&o.status==="new"))beep();
+    seen=new Set(orders.map(o=>o.id));paintOrders();
+  });
+  let cs=null;
+  F.onSnapshot(F.query(col("calls"),F.where("done","==",false)),s=>{
+    if(cs&&s.docs.some(d=>!cs.has(d.id)))beep(); cs=new Set(s.docs.map(d=>d.id));
+    $("calls").innerHTML=s.docs.map(d=>`<div class="call"><b>🔔 Table ${d.data().table} ko waiter chahiye</b><button data-call="${d.id}">Done</button></div>`).join("");
+  });
+  F.getDoc(menuRef()).then(s=>{if(s.exists()&&s.data().cats)menu=s.data().cats;paintMenu();}).catch(paintMenu);
+}
+const time=o=>o.ts&&o.ts.toDate?o.ts.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+function paintOrders(){
+  const act=orders.filter(o=>o.status!=="done");
+  $("olist").innerHTML=act.length?act.map(o=>`<div class="card s-${o.status}"><div class="oh"><b>Table ${o.table}</b><span>#${o.no} · ${time(o)} · ${o.status}</span></div>
+   ${(o.items||[]).map(i=>`<div>${i.qty} × ${i.name}${i.choice?` <small>(${i.choice})</small>`:""}</div>`).join("")}
+   ${o.note?`<div style="margin-top:6px">📝 ${o.note}</div>`:""}<div style="margin-top:6px"><b>${fmt(o.total)}</b></div>
+   <div class="acts"><button data-st="preparing" data-id="${o.id}">Preparing</button><button data-st="ready" data-id="${o.id}">Ready</button><button class="pri" data-st="done" data-id="${o.id}">Done</button><button data-print="${o.id}">Bill</button></div></div>`).join(""):"<p><small>Koi active order nahi.</small></p>";
+}
+function paintMenu(){
+  $("mlist").innerHTML=menu.map((c,ci)=>`<h4>${c.name}</h4>${c.items.map((it,ii)=>`<div class="mi"><input data-f="n" data-c="${ci}" data-i="${ii}" value="${it.n.replace(/"/g,"&quot;")}"><input data-f="p" type="number" data-c="${ci}" data-i="${ii}" value="${it.p}"><button data-tog="${ci}-${ii}" class="${it.off?"":"on"}">${it.off?"OFF":"ON"}</button><button data-best="${ci}-${ii}" class="${it.best?"on":""}">🔥</button><button data-del="${ci}-${ii}">✕</button></div>`).join("")}
+   <div class="mi"><input id="nn${ci}" placeholder="Naya item"><input id="np${ci}" type="number" placeholder="Price"><button data-add="${ci}">+ Add</button></div>`).join("");
+}
+function bill(o){const w=window.open("","_blank");w.document.write(`<pre style="font:15px monospace">${NAME}\nTable ${o.table}   Order #${o.no}\n------------------------\n${(o.items||[]).map(i=>`${i.qty} x ${i.name}  ${i.qty*i.price}`).join("\n")}\n------------------------\nTOTAL: ${o.total}\nShukriya!</pre>`);w.document.close();w.print();}
+async function report(){
+  $("report").innerHTML="<p><small>Load ho raha hai...</small></p>";
+  const d=new Date();d.setHours(0,0,0,0);
+  const s=await F.getDocs(F.query(col("orders"),F.where("ts",">=",F.Timestamp.fromDate(d))));
+  let n=0,t=0,top={};s.forEach(x=>{const o=x.data();n++;t+=o.total||0;(o.items||[]).forEach(i=>top[i.name]=(top[i.name]||0)+i.qty);});
+  const rows=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $("report").innerHTML=`<div class="stat"><div class="card"><small>Aaj ke orders</small><b>${n}</b></div><div class="card"><small>Aaj ki sale</small><b>${fmt(t)}</b></div></div>
+   <h4>Sabse zyada bikne wale</h4>${rows.map(r=>`<div class="card" style="display:flex;justify-content:space-between"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")||"<small>Abhi koi order nahi.</small>"}`;
+}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f){const it=menu[t.dataset.c].items[t.dataset.i];it[t.dataset.f]=t.dataset.f==="p"?Number(t.value)||0:t.value;}});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.t){document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["orders","menu","report"].forEach(k=>$(k).style.display=k===D.t?"block":"none");if(D.t==="report")report();}
+  else if(D.st)F.updateDoc(F.doc(db,"restaurants",R,"orders",D.id),{status:D.st});
+  else if(D.call)F.updateDoc(F.doc(db,"restaurants",R,"calls",D.call),{done:true});
+  else if(D.print)bill(orders.find(o=>o.id===D.print));
+  else if(D.tog){const [c,i]=D.tog.split("-");menu[c].items[i].off=!menu[c].items[i].off;paintMenu();}
+  else if(D.best){const [c,i]=D.best.split("-");menu[c].items[i].best=!menu[c].items[i].best;paintMenu();}
+  else if(D.del){const [c,i]=D.del.split("-");if(confirm("Ye item delete karein?")){menu[c].items.splice(i,1);paintMenu();}}
+  else if(D.add!==undefined){const c=D.add,n=$("nn"+c).value.trim(),p=Number($("np"+c).value);if(n&&p){menu[c].items.push({n,p});paintMenu();}}
+});
+$("msave").onclick=async()=>{try{await F.setDoc(menuRef(),{cats:JSON.parse(JSON.stringify(menu))});alert("Menu save ho gaya ✅ Customers ko foran nazar aayega.");}catch(e){alert("Save nahi hua. Firebase settings check karein.");}};
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AK Kitchen – Menu</title>
+<title>Menu</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0d0d;--card:#181818;--line:#2a2a2a;--text:#f5f2ea;--muted:#a8a39a;--red:#c8181e;--gold:#f6b81a}
@@ -13,7 +13,8 @@ header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--li
 .logo{font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;letter-spacing:2px;line-height:1}
 .logo span{color:var(--gold)}
 .tag{color:var(--muted);font-size:12.5px;margin-top:4px}
-.table-badge{display:inline-block;margin-top:12px;background:var(--red);padding:6px 18px;font-weight:600;font-size:14px;border-radius:3px}
+.table-badge{display:inline-block;margin:12px 6px 0;background:var(--red);padding:6px 18px;font-weight:600;font-size:14px;border-radius:3px}
+.wt{font:inherit;font-size:13px;color:var(--text);background:none;border:1px solid var(--gold);border-radius:3px;padding:6px 14px;margin-top:12px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;color:var(--text);text-decoration:none;font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:20px}
@@ -23,12 +24,13 @@ h2{font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:1.5p
 .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .name{font-size:15px;font-weight:500}
+.name em{font-style:normal;font-size:11px;color:#111;background:var(--gold);border-radius:8px;padding:1px 7px;white-space:nowrap}
 .price{color:var(--gold);font-weight:600;font-size:14px;margin-top:2px}
-.info{display:flex;gap:12px;align-items:center;min-width:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:14px;padding:4px 11px}
 .chip.on{color:#111;background:var(--gold);border-color:var(--gold);font-weight:600}
 .add{font:inherit;font-weight:600;font-size:14px;background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 22px}
+.off{color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:8px 14px}
 .step{display:flex;align-items:center;gap:12px;background:#111;border:1px solid var(--line);border-radius:8px}
 .step button{font:inherit;font-size:20px;width:38px;height:36px;background:none;border:0;color:var(--text)}
 .step b{min-width:16px;text-align:center;color:var(--gold)}
@@ -41,6 +43,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .panel h3{font-family:'Bebas Neue',Impact,sans-serif;font-size:28px;font-weight:400;letter-spacing:1px}
 .line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .line small{display:block;color:var(--muted)}
+.up{margin-top:10px}
+.up button{font:inherit;font-size:13px;color:var(--gold);background:none;border:1px dashed var(--gold);border-radius:10px;padding:9px 12px;width:100%}
 .total{display:flex;justify-content:space-between;font-weight:600;font-size:17px;padding:14px 0}
 .total span:last-child{color:var(--gold)}
 label{display:block;font-size:13px;color:var(--muted);margin:6px 0 4px}
@@ -48,169 +52,130 @@ input,textarea{width:100%;font:inherit;font-size:15px;background:#111;color:var(
 .send{margin-top:14px;width:100%;font:inherit;font-weight:600;font-size:16px;background:#25d366;color:#052e14;border:0;border-radius:12px;padding:15px}
 .back{margin-top:10px;width:100%;font:inherit;background:none;color:var(--muted);border:0;padding:10px}
 .err{color:#ff7b7b;font-size:13px;margin-top:6px;display:none}
-@media (prefers-reduced-motion:no-preference){.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:600;font-size:14px;padding:10px 18px;border-radius:20px;display:none;z-index:30}
+.status{font-size:16px;margin:14px 0;color:var(--gold)}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">AK <span>KITCHEN</span></div>
+  <div class="logo" id="logo"></div>
   <div class="tag">Fresh ingredients, bold flavors, made for you</div>
-  <div class="table-badge" id="tableBadge"></div>
+  <div class="table-badge" id="tableBadge"></div><button class="wt" id="waiter">🔔 Waiter bulayein</button>
 </header>
 <nav id="nav"></nav>
 <main id="menu"></main>
-
 <div id="bar"><button id="openCart"><span id="barCount"></span><span id="barTotal"></span></button></div>
+<div id="toast"></div>
+<div id="sheet"><div class="panel">
+  <h3>Aap ka order</h3>
+  <div id="lines"></div>
+  <div class="up" id="upsell"></div>
+  <div class="total"><span>Total</span><span id="sheetTotal"></span></div>
+  <div id="tableAsk" style="display:none"><label for="tableInput">Table number</label><input id="tableInput" type="number" min="1" inputmode="numeric" placeholder="Masalan 5"></div>
+  <label for="note">Special instructions (optional)</label>
+  <textarea id="note" rows="2" placeholder="Masalan: kam mirch, no onion"></textarea>
+  <div class="err" id="err"></div>
+  <button class="send" id="send">Order bhejein</button>
+  <button class="back" id="close">Menu par wapas jayein</button>
+</div></div>
 
-<div id="sheet">
-  <div class="panel">
-    <h3>Aap ka order</h3>
-    <div id="lines"></div>
-    <div class="total"><span>Total</span><span id="sheetTotal"></span></div>
-    <div id="tableAsk" style="display:none">
-      <label for="tableInput">Table number</label>
-      <input id="tableInput" type="number" min="1" inputmode="numeric" placeholder="Masalan 5">
-    </div>
-    <label for="note">Special instructions (optional)</label>
-    <textarea id="note" rows="2" placeholder="Masalan: kam mirch, no onion"></textarea>
-    <div class="err" id="err">Table number likhein.</div>
-    <button class="send" id="send">Order Manager ko WhatsApp par bhejein</button>
-    <button class="back" id="close">Menu par wapas jayein</button>
-  </div>
-</div>
+<script type="module">
+import {NAME,col,menuRef,F,DEFAULT_MENU} from "./shared.js";
+const $=id=>document.getElementById(id);
+const fmt=n=>"Rs. "+n.toLocaleString("en-US");
+const to=(p,ms=8000)=>Promise.race([p,new Promise((_,r)=>setTimeout(r,ms))]);
+const post=b=>fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;});
+const table=(new URLSearchParams(location.search).get("table")||"").trim();
+const [w1,...w2]=NAME.split(" "); $("logo").innerHTML=w1+" <span>"+w2.join(" ")+"</span>"; document.title=NAME+" – Menu";
+$("tableBadge").textContent=table?"Table "+table:"Table select nahi hui";
+let MENU=DEFAULT_MENU, cart={}, picked={};
 
-<script>
-/* ====== SETTINGS: yahan apna WhatsApp number likhein (country code ke saath, + ke baghair) ====== */
-const WHATSAPP_NUMBER = "923001234567";
-const RESTAURANT = "AK Kitchen";
-/* ================================================================================================ */
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2500);}
+/* ===== Awaz ===== */
+let voices=[]; if("speechSynthesis" in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{voices=speechSynthesis.getVoices();};}
+function say(ur,en){ if(!("speechSynthesis" in window))return; const v=voices.find(x=>/^ur/i.test(x.lang)); const u=new SpeechSynthesisUtterance(v?ur:en); if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US"; u.rate=.95; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 
-const MENU = [
-  {name:"Burgers", items:[
-    ["Zinger Burger",550,"zinger.jpg"],["Chicken Burger",420,"burger.jpg"],["Beef Burger",480,"burger.jpg"],["Double Zinger Burger",720,"zinger.jpg"],["Chicken Cheese Burger",600,"burger.jpg"]]},
-  {name:"Shawarma & Rolls", choices:["Chicken Tikka","Fajita","BBQ Chicken"], items:[
-    ["Chicken Shawarma",280,"shawarma.jpg"],["Chicken Cheese Shawarma",330,"shawarma.jpg"],["Zinger Roll",400,"shawarma.jpg"],["Chicken Mayo Roll",350,"shawarma.jpg"]]},
-  {name:"Pizza", items:[["Small Pizza",900,"pizza.jpg"],["Medium Pizza",1500,"pizza.jpg"],["Large Pizza",2100,"pizza.jpg"]]},
-  {name:"Snacks", items:[
-    ["French Fries",250,"fries.jpg"],["Masala Fries",300,"fries.jpg"],["Chicken Nuggets (6 pcs)",450,"nuggets.jpg"],["Chicken Nuggets (9 pcs)",800,"nuggets.jpg"],["Chicken Wings (6 pcs)",500,"wings.jpg"]]},
-  {name:"Sandwiches", items:[["Club Sandwich",450,"sandwich.jpg"],["Chicken Grill Sandwich",500,"sandwich.jpg"]]},
-  {name:"Drinks", items:[["Soft Drink",120,"softdrink.jpg"],["Mineral Water",100,"water.jpg"],["Mint Margarita",250,"margarita.jpg"]]}
-];
+const keyOf=id=>picked[id]?id+"|"+picked[id]:id;
+function itemOf(id){const [c,i]=id.split("-").map(Number);const it=MENU[c].items[i];return {name:it.n,price:it.p,cat:MENU[c].name,off:it.off};}
 
-const $ = id => document.getElementById(id);
-const fmt = n => "Rs. " + n.toLocaleString("en-US");
-const table = (new URLSearchParams(location.search).get("table") || "").trim();
-$("tableBadge").textContent = table ? "Table " + table : "Table select nahi hui";
-
-let cart = {};          // key -> {name, price, qty, choice}
-let picked = {};        // item id -> selected choice
-
-function keyOf(id){ const c = picked[id]; return c ? id + "|" + c : id; }
-
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));}),{rootMargin:"-30% 0px -60% 0px"});
 function render(){
-  $("nav").innerHTML = MENU.map((c,i)=>`<a href="#cat${i}" data-i="${i}">${c.name}</a>`).join("");
-  $("menu").innerHTML = MENU.map((c,ci)=>`
-    <section id="cat${ci}"><h2>${c.name}</h2>
-    ${c.items.map((it,ii)=>{
-      const id = ci+"-"+ii;
-      if(c.choices && !picked[id]) picked[id] = c.choices[0];
-      return `<div class="item" data-id="${id}">
-        <div class="row"><div class="info"><div><div class="name">${it[0]}</div><div class="price">${fmt(it[1])}</div></div></div>
-        <div class="ctl" data-ctl="${id}"></div></div>
-        ${c.choices ? `<div class="chips">${c.choices.map(ch=>`<button class="chip" data-id="${id}" data-ch="${ch}">${ch}</button>`).join("")}</div>`:""}
-      </div>`;}).join("")}
-    </section>`).join("");
+  $("nav").innerHTML=MENU.map((c,i)=>`<a href="#cat${i}">${c.name}</a>`).join("");
+  $("menu").innerHTML=MENU.map((c,ci)=>`<section id="cat${ci}"><h2>${c.name}</h2>${c.items.map((it,ii)=>{
+    const id=ci+"-"+ii; if(c.choices&&!picked[id])picked[id]=c.choices[0];
+    return `<div class="item"><div class="row"><div><div class="name">${it.n}${it.best?' <em>🔥 Best Seller</em>':''}</div><div class="price">${fmt(it.p)}</div></div><div data-ctl="${id}"></div></div>
+    ${c.choices&&!it.off?`<div class="chips">${c.choices.map(ch=>`<button class="chip" data-id="${id}" data-ch="${ch}">${ch}</button>`).join("")}</div>`:""}</div>`;}).join("")}</section>`).join("");
   MENU.forEach((c,ci)=>c.items.forEach((_,ii)=>paintItem(ci+"-"+ii)));
-  paintBar();
+  document.querySelectorAll("section").forEach(s=>io.observe(s)); paintBar();
 }
-
-function itemOf(id){ const [c,i]=id.split("-").map(Number); return {name:MENU[c].items[i][0], price:MENU[c].items[i][1]}; }
-
 function paintItem(id){
-  const ctl = document.querySelector(`[data-ctl="${id}"]`);
-  const k = keyOf(id), q = cart[k] ? cart[k].qty : 0;
-  ctl.innerHTML = q ? `<div class="step"><button data-act="minus" data-id="${id}" aria-label="Kam karein">−</button><b>${q}</b><button data-act="plus" data-id="${id}" aria-label="Zyada karein">+</button></div>`
-                    : `<button class="add" data-act="plus" data-id="${id}">Add</button>`;
-  document.querySelectorAll(`.chip[data-id="${id}"]`).forEach(b=>b.classList.toggle("on", b.dataset.ch===picked[id]));
+  const ctl=document.querySelector(`[data-ctl="${id}"]`); if(!ctl)return;
+  if(itemOf(id).off){ctl.innerHTML='<span class="off">Khatam</span>';return;}
+  const k=keyOf(id),q=cart[k]?cart[k].qty:0;
+  ctl.innerHTML=q?`<div class="step"><button data-act="minus" data-id="${id}" aria-label="Kam karein">−</button><b>${q}</b><button data-act="plus" data-id="${id}" aria-label="Zyada karein">+</button></div>`:`<button class="add" data-act="plus" data-id="${id}">Add</button>`;
+  document.querySelectorAll(`.chip[data-id="${id}"]`).forEach(b=>b.classList.toggle("on",b.dataset.ch===picked[id]));
 }
-
-/* ===== Awaz (voice) ===== */
-let voices = [];
-if("speechSynthesis" in window){ voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>{ voices = speechSynthesis.getVoices(); }; }
-function say(ur, en){
-  if(!("speechSynthesis" in window)) return;
-  const v = voices.find(x=>/^ur/i.test(x.lang));
-  const u = new SpeechSynthesisUtterance(v ? ur : en);
-  if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
-  u.rate = .95;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+function change(id,d){
+  const k=keyOf(id),it=itemOf(id); if(it.off)return;
+  if(!cart[k])cart[k]={name:it.name,price:it.price,cat:it.cat,qty:0,choice:picked[id]||""};
+  cart[k].qty+=d; if(d>0)say(`آپ نے ${it.name} منتخب کیا ہے`,`You selected ${it.name}`);
+  if(cart[k].qty<=0)delete cart[k];
+  paintItem(id);paintBar(); if($("sheet").classList.contains("open"))paintSheet();
 }
-
-function change(id, d){
-  const k = keyOf(id), it = itemOf(id);
-  if(!cart[k]) cart[k] = {name:it.name, price:it.price, qty:0, choice:picked[id]||""};
-  cart[k].qty += d;
-  if(d>0) say(`آپ نے ${it.name} منتخب کیا ہے`, `You selected ${it.name}`);
-  if(cart[k].qty <= 0) delete cart[k];
-  paintItem(id); paintBar(); if($("sheet").classList.contains("open")) paintSheet();
-}
-
-function totals(){ let n=0,t=0; Object.values(cart).forEach(i=>{n+=i.qty;t+=i.qty*i.price}); return {n,t}; }
-function paintBar(){
-  const {n,t} = totals();
-  $("bar").style.display = n ? "block" : "none";
-  $("barCount").textContent = n + (n===1?" item":" items");
-  $("barTotal").textContent = fmt(t) + "  •  Order karein";
-}
-
+const totals=()=>{let n=0,t=0;Object.values(cart).forEach(i=>{n+=i.qty;t+=i.qty*i.price});return{n,t};};
+function paintBar(){const{n,t}=totals();$("bar").style.display=n?"block":"none";$("barCount").textContent=n+(n===1?" item":" items");$("barTotal").textContent=fmt(t)+"  •  Order karein";}
 function paintSheet(){
-  const {t} = totals(); const list = Object.entries(cart);
-  $("lines").innerHTML = list.map(([k,i])=>`<div class="line"><div>${i.qty} × ${i.name}${i.choice?`<small>${i.choice}</small>`:""}</div><div>${fmt(i.qty*i.price)}</div></div>`).join("");
-  $("sheetTotal").textContent = fmt(t);
-  $("tableAsk").style.display = table ? "none" : "block";
-  if(!list.length) $("sheet").classList.remove("open");
+  const{t}=totals(),list=Object.values(cart);
+  $("lines").innerHTML=list.map(i=>`<div class="line"><div>${i.qty} × ${i.name}${i.choice?`<small>${i.choice}</small>`:""}</div><div>${fmt(i.qty*i.price)}</div></div>`).join("");
+  $("sheetTotal").textContent=fmt(t); $("tableAsk").style.display=table?"none":"block";
+  /* upsell: drink suggestion */
+  const di=MENU.findIndex(c=>c.name==="Drinks"); let up="";
+  if(di>=0&&!list.some(i=>i.cat==="Drinks")){const ii=MENU[di].items.findIndex(x=>!x.off); if(ii>=0){const x=MENU[di].items[ii];up=`<button data-act="plus" data-id="${di}-${ii}">🥤 Drink bhi add karein? ${x.n} – ${fmt(x.p)}</button>`;}}
+  $("upsell").innerHTML=up; if(!list.length)$("sheet").classList.remove("open");
 }
 
-document.addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
-  if(b.dataset.act){ change(b.dataset.id, b.dataset.act==="plus"?1:-1); }
-  else if(b.classList.contains("chip")){ picked[b.dataset.id]=b.dataset.ch; paintItem(b.dataset.id); }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.act)change(b.dataset.id,b.dataset.act==="plus"?1:-1);
+  else if(b.classList.contains("chip")){picked[b.dataset.id]=b.dataset.ch;paintItem(b.dataset.id);}
 });
-$("openCart").onclick = ()=>{ paintSheet(); $("sheet").classList.add("open"); };
-$("close").onclick = ()=> $("sheet").classList.remove("open");
-$("send").onclick = async ()=>{
-  const tbl = table || $("tableInput").value.trim();
-  if(!tbl){ $("err").textContent="Table number likhein."; $("err").style.display="block"; return; }
-  const {t} = totals();
-  if("speechSynthesis" in window){ const z = new SpeechSynthesisUtterance(" "); z.volume = 0; speechSynthesis.speak(z); }
-  const btn = $("send"); btn.disabled = true; btn.textContent = "Order bhej rahe hain...";
+$("openCart").onclick=()=>{paintSheet();$("sheet").classList.add("open");};
+$("close").onclick=()=>$("sheet").classList.remove("open");
+
+/* ===== Waiter bulayein ===== */
+$("waiter").onclick=async()=>{
+  const tbl=table||prompt("Apni table ka number likhein:"); if(!tbl)return;
+  try{ await Promise.any([to(F.addDoc(col("calls"),{table:tbl,done:false,ts:F.serverTimestamp()})),post({type:"waiter",table:tbl})]); toast("Waiter ko bata diya gaya ✅"); say("ویٹر کو بلا لیا گیا ہے","The waiter has been called"); }
+  catch(e){toast("Nahi gaya, dobara koshish karein");}
+};
+
+/* ===== Order bhejna ===== */
+const ST={new:"Aap ka order manager ko mil gaya hai ⏳",preparing:"Aap ka order tayyar ho raha hai 👨‍🍳",ready:"Aap ka order ready hai! 🍽️",done:"Shukriya! Dobara tashreef layein 🙏"};
+$("send").onclick=async()=>{
+  const tbl=table||$("tableInput").value.trim();
+  if(!tbl){$("err").textContent="Table number likhein.";$("err").style.display="block";return;}
+  if("speechSynthesis" in window){const z=new SpeechSynthesisUtterance(" ");z.volume=0;speechSynthesis.speak(z);}
+  const btn=$("send");btn.disabled=true;btn.textContent="Order bhej rahe hain...";
+  const no=Math.floor(100+Math.random()*900);
+  const data={no,table:tbl,total:totals().t,note:$("note").value.trim(),items:Object.values(cart).map(i=>({name:i.name,qty:i.qty,price:i.price,choice:i.choice}))};
   try{
-    const r = await fetch("/api/order", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({table:tbl, total:t, note:$("note").value.trim(),
-        items:Object.values(cart).map(i=>({name:i.name, qty:i.qty, price:i.price, choice:i.choice}))})
-    });
-    if(!r.ok) throw new Error("fail");
-    cart = {}; picked = {}; render();
-    say("آپ کا آرڈر ہو گیا ہے۔ برائے مہربانی دس سے پندرہ منٹ انتظار کریں، آپ کا آرڈر تیار ہو رہا ہے۔", "Your order has been placed. Please wait ten to fifteen minutes. Your order is being prepared.");
-    document.querySelector(".panel").innerHTML = `<h3>Order bhej diya gaya ✅</h3>
-      <p style="margin:12px 0;color:var(--muted);font-size:14px">Table ${tbl} ka order manager ko mil gaya hai. Aap 10 se 15 minute wait kar lein, aap ka order ready ho raha hai. Shukriya!</p>
+    const [fs,tg]=await Promise.allSettled([to(F.addDoc(col("orders"),{...data,status:"new",ts:F.serverTimestamp()})),post(data)]);
+    if(fs.status!=="fulfilled"&&tg.status!=="fulfilled")throw 0;
+    cart={};picked={};render();
+    say("آپ کا آرڈر ہو گیا ہے۔ برائے مہربانی دس سے پندرہ منٹ انتظار کریں، آپ کا آرڈر تیار ہو رہا ہے۔","Your order has been placed. Please wait ten to fifteen minutes. Your order is being prepared.");
+    document.querySelector(".panel").innerHTML=`<h3>Order #${no} ✅</h3><div class="status" id="st">${ST.new}</div>
+      <p style="color:var(--muted);font-size:14px">Table ${tbl} · 10 se 15 minute wait kar lein, aap ka order ready ho raha hai. Shukriya!</p>
       <button class="send" onclick="location.reload()" style="background:var(--gold);color:#111">Menu par wapas jayein</button>`;
+    if(fs.status==="fulfilled"){let said=0;F.onSnapshot(fs.value,s=>{const st=(s.data()||{}).status;if($("st"))$("st").textContent=ST[st]||ST.new;if(st==="ready"&&!said){said=1;say("آپ کا آرڈر تیار ہے","Your order is ready");}});}
   }catch(e){
-    btn.disabled = false; btn.textContent = "Dobara koshish karein";
-    $("err").textContent = "Order nahi gaya. Internet check karein aur dobara dabaayein, ya waiter ko bulayein.";
-    $("err").style.display = "block";
+    btn.disabled=false;btn.textContent="Dobara koshish karein";
+    $("err").textContent="Order nahi gaya. Internet check karein aur dobara dabaayein, ya waiter ko bulayein.";$("err").style.display="block";
   }
 };
 
-/* highlight active category in the top bar */
-const io = new IntersectionObserver(es=>es.forEach(en=>{
-  if(en.isIntersecting){ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+en.target.id)); }
-}),{rootMargin:"-30% 0px -60% 0px"});
-
 render();
-document.querySelectorAll("section").forEach(s=>io.observe(s));
+/* live menu: owner admin panel se badle to yahan foran dikhe */
+try{F.onSnapshot(menuRef(),s=>{if(s.exists()&&s.data().cats){MENU=s.data().cats;render();}},()=>{});}catch(e){}
 </script>
 </body>
 </html>
